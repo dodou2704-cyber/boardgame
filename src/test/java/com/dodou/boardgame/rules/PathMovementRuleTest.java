@@ -3,6 +3,8 @@ package com.dodou.boardgame.rules;
 import com.dodou.boardgame.domain.model.Player;
 import com.dodou.boardgame.domain.model.PlayerPath;
 import com.dodou.boardgame.infrastructure.rules.PathMovementRule;
+import com.dodou.boardgame.infrastructure.rules.ExactEndRule;
+import com.dodou.boardgame.infrastructure.rules.SimpleEndRule;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,9 +24,6 @@ class PathMovementRuleTest {
         Player player =
                 new Player(
                         "Red",
-                        1,
-                        6,
-                        true,
                         path
                 );
 
@@ -34,7 +33,8 @@ class PathMovementRuleTest {
         int result =
                 rule.calculatePathPosition(
                         player,
-                        3
+                        3,
+                        new SimpleEndRule()
                 );
 
         assertEquals(4, result);
@@ -51,9 +51,6 @@ class PathMovementRuleTest {
         Player player =
                 new Player(
                         "Red",
-                        5,
-                        6,
-                        true,
                         path
                 );
 
@@ -65,7 +62,8 @@ class PathMovementRuleTest {
         int result =
                 rule.calculatePathPosition(
                         player,
-                        3
+                        3,
+                        new ExactEndRule()
                 );
 
         assertEquals(4, result);

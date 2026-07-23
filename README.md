@@ -1,127 +1,172 @@
-# Board Game
+# Board Game Simulation
 
----
+## Introduction
 
-## Overview
+This is a Java console application for the 1CWK100 Software Design and
+Architecture assessment. It simulates a board game in which each player follows
+a path from a Home position to an End position. The project starts with the
+required basic 5 x 5 game and then runs separate games to demonstrate each
+functional variation.
 
-This is a solo java based project inspired by the board game, Snakes and Ladders.
+The application does not include a graphical interface or advanced features.
+Its purpose is to demonstrate the required game rules, object-oriented design,
+simple design patterns, automated tests and a layered architecture.
 
+## Requirements implemented
 
-This game implements:
-- Multiple players
-- Dice rolling
-- Exact-end win rules
-- Hit rules
-- Snakes and ladders
-- Custom player paths
+| Requirement | Implementation |
+| --- | --- |
+| Basic game | Game 1 uses a 5 x 5 board, Red and Blue players, two dice, ignored hits, ignored wormholes and an overshoot win |
+| Single die | Game 2 uses one random six-sided die |
+| Exact End | Game 3 uses fixed rolls and bounces a player back after an overshoot |
+| No Move on Hit | Game 4 uses fixed rolls and forfeits a move when its destination is occupied |
+| Teleport | Game 5 uses bidirectional wormholes at 4-9 and 19-23 |
+| Large board | Game 6 uses a 6 x 6 board with Red, Blue, Yellow and Green |
+| Console output | Every game prints its board, players, dice and selected rules before play |
+| Testing | JUnit tests cover movement, exact end, hits, wormholes and a complete basic game |
 
-My project was designed using object-oriented programming principles and rule based architecture.
+The random dice implementations are used for the one-die and two-dice
+demonstrations. Fixed rolls are used for rule variations so their behaviour is
+repeatable.
 
----
+## Game design
 
-## Features
+`Board` stores the number of rows and columns and checks whether a position is
+on the board. A `Player` has a name, current position and `PlayerPath`. The first
+position in a path is Home and the last position is End. This avoids storing
+duplicate Home and End values which could disagree with the path.
 
-- 6x6 board
-- Multiple players
-- Two 6-sided dice
-- Snakes and ladders
-- Exact end rule
-- Path-based movement
-- Turn tracking
-- Automated tests using JUnit
+Red and Blue travel in opposite directions on the small board. The four-player
+game uses a separate path for each player. Movement is calculated using an
+index in the player's path, rather than assuming that every player moves by
+adding to a board position.
 
----
+A `Wormhole` connects two different positions. The game configuration checks
+that both ends are on the board and that neither end is a player's Home or End
+position. Wormholes work in both directions, as described in the assessment
+brief.
+
+## Variations
+
+The basic game uses `SimpleEndRule`, `IgnoreHitRule` and
+`IgnoreWormholeRule`. `SimpleEndRule` moves to End when a roll lands on or
+passes it, so an overshoot wins.
+
+The Exact End variation replaces only the end rule with `ExactEndRule`. This
+uses the path index to bounce back by the amount that the player overshot.
+
+The Hit variation replaces only the hit rule with `NoMoveOnHitRule`. The game
+first calculates the proposed destination and checks whether another player is
+already there. If occupied, the rule returns the original position and the
+turn is forfeited.
+
+The Teleport variation uses `TeleportWormholeRule`. Landing on either end of a
+configured wormhole returns the position at its other end. The basic game uses
+`IgnoreWormholeRule`, which returns the unchanged position.
+
+`GameConfigurations` creates each complete setup before it is played. This
+keeps variation selection separate from the turn-running code and makes it
+clear which rule is active in each demonstration.
 
 ## Architecture
 
-The project is separated into layers:
-
-### Domain
-Contains:
-- Player
-- Board
-- SnakeOrLadder
-- Rules interfaces
-
-### infrastructure
-
-Contains:
-- Rule implementations
-- Dice implementations
-
-### Use Case
-
-Contains:
-- Game logic
-- Application entry point
-
----
-
-### End Rule
-Players must land exactly on the final square to win
-
-
-### Hit Rule 
-If player lands on another player, movement is blocked
-
-### Snakes and Ladders
-Landing on Ladder moves player upwards
-Landing on Snakes moves player downwards
-
-
-## Gameplay Example
-
-The game displays player turns, dice rolls, snakes, ladders, and win conditions.
-
- ![Gameplay](images/gameplay1.png)
- ![Gameplay](images/gameplay2.png)
-
-
----
-## Testing
-
-The project includes automated JUnit tests for:
-- Exact end rule
-- Hit rule
-- Path movement
-- Snakes and ladders
-
-## Test Results
-
-The project includes automated JUnit tests for game rules and movement logic.
-
- ![Tests](images/tests.png)
-
-
-
----
-
-## Running the Project
-
-Run:
-
-```bash
-./mvnw spring-boot:run
-```
-
-Or run:
+The project uses three main areas:
 
 ```text
 BoardgameApplication
+        |
+        v
+usecase: GameConfigurations -> Game
+        |                       |
+        v                       v
+domain: models and rule interfaces
+        ^
+        |
+infrastructure: dice and rule implementations
 ```
 
-from IntelliJ IDEA.
+The domain package contains the central models and small rule interfaces. The
+use-case package coordinates a game without constructing concrete rules.
+Infrastructure contains the concrete dice and rule strategies. The main
+application is the composition point: it selects configurations and asks the
+game use case to play them.
 
----
+This follows the main Clean Architecture dependency idea because the use case
+works with domain interfaces. Concrete implementations are selected outside
+the game engine. The application is small, so manual constructor and
+configuration injection is used instead of a dependency injection framework.
 
-## Technologies Used
+## Design patterns
 
-- Java 21
-- Spring Boot
-- Maven
-- JUnit 5
+The main pattern is **Strategy**. `EndRule`, `HitRule`, `WormholeRule` and
+`DiceShaker` define interchangeable behaviours. For example, the game engine
+does not contain an `if` statement to decide whether hits are ignored. It calls
+the selected `HitRule`, which can be `IgnoreHitRule` or `NoMoveOnHitRule`.
 
----
+`GameConfigurations` acts as a small **Factory**. Its methods assemble the
+board, players, dice and rule strategies for each game. This prevents the
+`Game` class from mixing configuration with gameplay.
+
+Constructor injection is used by `Game`, which receives its output stream, and
+each `GameConfiguration` supplies the rule dependencies needed for a run.
+
+## SOLID principles
+
+- **Single Responsibility:** `Game` runs turns, rule classes resolve one type
+  of behaviour, and `GameConfigurations` creates setups.
+- **Open/Closed:** a new end, hit, wormhole or dice behaviour can be added as a
+  new implementation without changing the main game loop.
+- **Liskov Substitution:** either implementation of each rule interface can be
+  supplied to the game configuration.
+- **Interface Segregation:** rule interfaces are small and contain only the
+  operation needed for that behaviour.
+- **Dependency Inversion:** the use case depends on domain rule interfaces,
+  while the configuration supplies concrete infrastructure classes.
+
+## Testing
+
+The tests use JUnit 5. Rule tests check normal path movement, exact-end bounce,
+blocked hits, ignored and active wormholes. `GameTest` runs a complete basic
+game with `FixedDiceShaker` and checks the winner, total turn count and console
+result. Fixed rolls make this test repeatable.
+
+Run the tests from IntelliJ by right-clicking the `src/test/java` folder and
+selecting **Run Tests**, or use:
+
+```bash
+./mvnw test
+```
+
+On Windows:
+
+```text
+mvnw.cmd test
+```
+
+## Running in IntelliJ IDEA
+
+1. Open the `boardgame` folder as a project.
+2. Select a Java 21 SDK if IntelliJ asks for one.
+3. Allow Maven to load the project.
+4. Open `BoardgameApplication.java`.
+5. Run its `main` method.
+
+The console will run six games in sequence. Each heading lists the selected
+board, players, dice, End rule, Hit rule and Wormhole rule so the start and end
+of every variation are clear.
+
+## Evaluation
+
+The main strength is that variations are assembled from small rule classes
+instead of being combined in one large method. The same game loop can therefore
+run the basic game and all requested variations. Fixed dice also make rule
+demonstrations and tests repeatable.
+
+The application is intentionally a console simulation. It has no user menu,
+saved games or graphical interface. Random games can produce different turn
+sequences each time, while the fixed demonstrations are predictable. These are
+reasonable limits because the advanced features are outside the functional
+requirements attempted in this submission.
 
 ## Author
 

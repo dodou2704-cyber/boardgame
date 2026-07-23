@@ -1,6 +1,5 @@
 package com.dodou.boardgame.rules;
 
-import com.dodou.boardgame.domain.model.Player;
 import com.dodou.boardgame.infrastructure.rules.NoMoveOnHitRule;
 import org.junit.jupiter.api.Test;
 
@@ -11,34 +10,9 @@ class NoMoveOnHitRuleTest {
     @Test
     void playerDoesNotMoveWhenLandingOnAnotherPlayer() {
 
-        Player red =
-                new Player(
-                        "Red",
-                        1,
-                        36,
-                        true,
-                        null
-                );
+        NoMoveOnHitRule rule = new NoMoveOnHitRule();
 
-        Player blue =
-                new Player(
-                        "Blue",
-                        31,
-                        6,
-                        false,
-                        null
-                );
-
-        NoMoveOnHitRule rule =
-                new NoMoveOnHitRule();
-
-        int result =
-                rule.resolveHit(
-                        red,
-                        blue,
-                        10,
-                        31
-                );
+        int result = rule.resolveHit(10, 31, true);
 
         assertEquals(10, result);
     }
@@ -46,34 +20,9 @@ class NoMoveOnHitRuleTest {
     @Test
     void playerMovesNormallyWhenNoCollision() {
 
-        Player red =
-                new Player(
-                        "Red",
-                        1,
-                        36,
-                        true,
-                        null
-                );
+        NoMoveOnHitRule rule = new NoMoveOnHitRule();
 
-        Player blue =
-                new Player(
-                        "Blue",
-                        31,
-                        6,
-                        false,
-                        null
-                );
-
-        NoMoveOnHitRule rule =
-                new NoMoveOnHitRule();
-
-        int result =
-                rule.resolveHit(
-                        red,
-                        blue,
-                        10,
-                        20
-                );
+        int result = rule.resolveHit(10, 20, false);
 
         assertEquals(20, result);
     }

@@ -4,23 +4,15 @@ public class Player {
 
     private final String name;
     private int position;
-    private final int homePosition;
-    private final int endPosition;
-    private final boolean movingForward;
     private final PlayerPath path;
 
-    public Player(String name,
-                  int homePosition,
-                  int endPosition,
-                  boolean movingForward,
-                  PlayerPath path) {
-
+    public Player(String name, PlayerPath path) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("A player must have a name");
+        }
         this.name = name;
-        this.homePosition = homePosition;
-        this.endPosition = endPosition;
-        this.position = homePosition;
-        this.movingForward = movingForward;
         this.path = path;
+        this.position = path.positions().getFirst();
     }
 
     public String getName() {
@@ -32,15 +24,11 @@ public class Player {
     }
 
     public int getHomePosition() {
-        return homePosition;
+        return path.positions().getFirst();
     }
 
     public int getEndPosition() {
-        return endPosition;
-    }
-
-    public boolean isMovingForward() {
-        return movingForward;
+        return path.positions().getLast();
     }
 
     public PlayerPath getPath() {

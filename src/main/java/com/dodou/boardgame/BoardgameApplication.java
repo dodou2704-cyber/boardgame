@@ -1,22 +1,19 @@
 package com.dodou.boardgame;
 
 import com.dodou.boardgame.usecase.Game;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.dodou.boardgame.usecase.GameConfigurations;
 
-@SpringBootApplication
 public class BoardgameApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(BoardgameApplication.class, args);
-    }
-
-    {
-        Game game = new Game();
-        game.play();
-
+        Game game = new Game(System.out);
+        game.play(GameConfigurations.basicGame());
+        game.play(GameConfigurations.singleDieGame());
+        game.play(GameConfigurations.exactEndGame());
+        game.play(GameConfigurations.hitGame());
+        game.play(GameConfigurations.wormholeGame());
+        game.play(GameConfigurations.largeBoardGame());
     }
 }
-
 
 

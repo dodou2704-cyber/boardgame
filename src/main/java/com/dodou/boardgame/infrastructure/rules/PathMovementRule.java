@@ -1,12 +1,13 @@
 package com.dodou.boardgame.infrastructure.rules;
 
 import com.dodou.boardgame.domain.model.Player;
+import com.dodou.boardgame.domain.rules.EndRule;
 
 import java.util.List;
 
 public class PathMovementRule {
 
-    public int calculatePathPosition(Player player, int roll) {
+    public int calculatePathPosition(Player player, int roll, EndRule endRule) {
 
         List<Integer> positions =
                 player.getPath().positions();
@@ -14,13 +15,11 @@ public class PathMovementRule {
         int currentIndex =
                 positions.indexOf(player.getPosition());
 
-        int newIndex = currentIndex + roll;
-
-        if (newIndex >= positions.size()) {
-            int overflow = newIndex - (positions.size() - 1);
-            newIndex = (positions.size() - 1) - overflow;
+        if (currentIndex < 0) {
+            throw new IllegalStateException("Player position is not on the player's path");
         }
 
+        int newIndex = endRule.calculateIndex(currentIndex, roll, positions.size() - 1);
         return positions.get(newIndex);
     }
 }

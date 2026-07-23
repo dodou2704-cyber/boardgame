@@ -3,6 +3,8 @@ package com.dodou.boardgame.rules;
 import com.dodou.boardgame.infrastructure.rules.ExactEndRule;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 class ExactEndRuleTest {
 
 
@@ -10,26 +12,26 @@ class ExactEndRuleTest {
     void playerBouncesBackWhenOverShootingEnd() {
         ExactEndRule rule = new ExactEndRule();
 
-        int newPosition = rule.calculatePosition(
-                20,
+        int newPosition = rule.calculateIndex(
+                19,
                 12,
-                25,
-                true
+                24
         );
+
+        assertEquals(17, newPosition);
     }
 
 
     @Test
-    void PlayerMovesNormallyWhenNotOvershooting() {
+    void playerMovesNormallyWhenNotOvershooting() {
         ExactEndRule rule = new ExactEndRule();
 
-        int newPosition = rule.calculatePosition(
-                10,
+        int newPosition = rule.calculateIndex(
+                9,
                 5,
-                25,
-                true
+                24
         );
+
+        assertEquals(14, newPosition);
     }
-
-
 }
