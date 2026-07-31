@@ -23,7 +23,8 @@ simple design patterns, automated tests and a layered architecture.
 | Teleport | Game 5 uses bidirectional wormholes at 4-9 and 19-23 |
 | Large board | Game 6 uses a 6 x 6 board with Red, Blue, Yellow and Green |
 | Console output | Every game prints its board, players, dice and selected rules before play |
-| Testing | JUnit tests cover movement, exact end, hits, wormholes and a complete basic game |
+| Spring Boot DI | Spring creates the game use case and injects it into the console runner |
+| Testing | JUnit tests cover movement, exact end, hits, wormholes, a complete basic game and the Spring context |
 
 The random dice implementations are used for the one-die and two-dice
 demonstrations. Fixed rolls are used for rule variations so their behaviour is
@@ -64,51 +65,64 @@ The Teleport variation uses `TeleportWormholeRule`. Landing on either end of a
 configured wormhole returns the position at its other end. The basic game uses
 `IgnoreWormholeRule`, which returns the unchanged position.
 
-`GameConfigurations` creates each complete setup before it is played. This
-keeps variation selection separate from the turn-running code and makes it
-clear which rule is active in each demonstration.
+`GameConfigurations` creates each complete setup before it is played. It is in
+the infrastructure configuration package because it selects concrete dice and
+rule implementations. This keeps variation selection separate from the
+turn-running code and makes it clear which rule is active in each demonstration.
 
 ## Architecture
 
-The project uses three main areas:
+The project uses Spring Boot as its dependency injection container:
 
 ```text
 BoardgameApplication
         |
-        v
-usecase: GameConfigurations -> Game
-        |                       |
-        v                       v
-domain: models and rule interfaces
-        ^
+        v starts Spring
+AppConfig creates beans
         |
-infrastructure: dice and rule implementations
+        +--> GameDemonstrationRunner
+        |           |
+        |           v
+        +--------> Game use case
+                    |
+                    v
+             domain rule interfaces
+                    ^
+                    |
+       infrastructure rule implementations
 ```
 
 The domain package contains the central models and small rule interfaces. The
-use-case package coordinates a game without constructing concrete rules.
-Infrastructure contains the concrete dice and rule strategies. The main
-application is the composition point: it selects configurations and asks the
-game use case to play them.
+use-case package coordinates a game without constructing concrete rules. The
+infrastructure package contains the console runner, configuration factory, dice
+and concrete rule strategies.
 
-This follows the main Clean Architecture dependency idea because the use case
-works with domain interfaces. Concrete implementations are selected outside
-the game engine. The application is small, so manual constructor and
-configuration injection is used instead of a dependency injection framework.
+`BoardgameApplication` only starts Spring Boot. `AppConfig` creates the
+`Game`, `MovementRule` and `GameConfigurations` beans. Spring injects the game
+use case and configuration factory into `GameDemonstrationRunner`, which is a
+`CommandLineRunner`. Spring runs it after the application context starts.
+
+This follows the main Clean Architecture dependency direction. The `Game` use
+case depends on the domain `MovementRule` interface rather than directly on
+`PathMovementRule`. `AppConfig`, which is in infrastructure, selects the
+concrete implementation and supplies it through constructor injection.
 
 ## Design patterns
 
-The main pattern is **Strategy**. `EndRule`, `HitRule`, `WormholeRule` and
-`DiceShaker` define interchangeable behaviours. For example, the game engine
-does not contain an `if` statement to decide whether hits are ignored. It calls
-the selected `HitRule`, which can be `IgnoreHitRule` or `NoMoveOnHitRule`.
+The main pattern is **Strategy**. `MovementRule`, `EndRule`, `HitRule`,
+`WormholeRule` and `DiceShaker` define interchangeable behaviours. For example,
+the game engine does not contain an `if` statement to decide whether hits are
+ignored. It calls the selected `HitRule`, which can be `IgnoreHitRule` or
+`NoMoveOnHitRule`.
 
 `GameConfigurations` acts as a small **Factory**. Its methods assemble the
 board, players, dice and rule strategies for each game. This prevents the
 `Game` class from mixing configuration with gameplay.
 
-Constructor injection is used by `Game`, which receives its output stream, and
-each `GameConfiguration` supplies the rule dependencies needed for a run.
+Spring constructor injection supplies `GameDemonstrationRunner` with the
+`Game` use case and configuration factory. `Game` receives its output stream
+and `MovementRule`, while each `GameConfiguration` supplies the rules needed
+for an individual run.
 
 ## SOLID principles
 
@@ -121,14 +135,16 @@ each `GameConfiguration` supplies the rule dependencies needed for a run.
 - **Interface Segregation:** rule interfaces are small and contain only the
   operation needed for that behaviour.
 - **Dependency Inversion:** the use case depends on domain rule interfaces,
-  while the configuration supplies concrete infrastructure classes.
+  while Spring configuration supplies concrete infrastructure classes.
 
 ## Testing
 
 The tests use JUnit 5. Rule tests check normal path movement, exact-end bounce,
 blocked hits, ignored and active wormholes. `GameTest` runs a complete basic
 game with `FixedDiceShaker` and checks the winner, total turn count and console
-result. Fixed rolls make this test repeatable.
+result. Fixed rolls make this test repeatable. `BoardgameApplicationTests`
+starts the Spring context and checks that Spring creates the `Game` use-case
+bean successfully.
 
 Run the tests from IntelliJ by right-clicking the `src/test/java` folder and
 selecting **Run Tests**, or use:
@@ -147,13 +163,14 @@ mvnw.cmd test
 
 1. Open the `boardgame` folder as a project.
 2. Select a Java 21 SDK if IntelliJ asks for one.
-3. Allow Maven to load the project.
+3. Allow Maven to load the Spring Boot project.
 4. Open `BoardgameApplication.java`.
 5. Run its `main` method.
 
-The console will run six games in sequence. Each heading lists the selected
-board, players, dice, End rule, Hit rule and Wormhole rule so the start and end
-of every variation are clear.
+Spring Boot starts the injected `GameDemonstrationRunner`, and the console runs
+six games in sequence. Each heading lists the selected board, players, dice,
+End rule, Hit rule and Wormhole rule so the start and end of every variation
+are clear.
 
 ## Evaluation
 

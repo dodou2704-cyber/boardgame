@@ -2,11 +2,13 @@ package com.dodou.boardgame.infrastructure.rules;
 
 import com.dodou.boardgame.domain.model.Player;
 import com.dodou.boardgame.domain.rules.EndRule;
+import com.dodou.boardgame.domain.rules.MovementRule;
 
 import java.util.List;
 
-public class PathMovementRule {
+public class PathMovementRule implements MovementRule {
 
+    @Override
     public int calculatePathPosition(Player player, int roll, EndRule endRule) {
 
         List<Integer> positions =

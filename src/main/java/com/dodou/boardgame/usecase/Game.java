@@ -2,7 +2,7 @@ package com.dodou.boardgame.usecase;
 
 import com.dodou.boardgame.domain.model.GameResult;
 import com.dodou.boardgame.domain.model.Player;
-import com.dodou.boardgame.infrastructure.rules.PathMovementRule;
+import com.dodou.boardgame.domain.rules.MovementRule;
 
 import java.io.PrintStream;
 import java.util.LinkedHashMap;
@@ -12,10 +12,11 @@ import java.util.stream.Collectors;
 public class Game {
 
     private final PrintStream output;
-    private final PathMovementRule movementRule = new PathMovementRule();
+    private final MovementRule movementRule;
 
-    public Game(PrintStream output) {
+    public Game(PrintStream output, MovementRule movementRule) {
         this.output = output;
+        this.movementRule = movementRule;
     }
 
     public GameResult play(GameConfiguration configuration) {

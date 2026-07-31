@@ -1,4 +1,4 @@
-package com.dodou.boardgame.usecase;
+package com.dodou.boardgame.infrastructure.configuration;
 
 import com.dodou.boardgame.domain.model.Board;
 import com.dodou.boardgame.domain.model.Player;
@@ -17,16 +17,17 @@ import com.dodou.boardgame.infrastructure.rules.IgnoreWormholeRule;
 import com.dodou.boardgame.infrastructure.rules.NoMoveOnHitRule;
 import com.dodou.boardgame.infrastructure.rules.SimpleEndRule;
 import com.dodou.boardgame.infrastructure.rules.TeleportWormholeRule;
+import com.dodou.boardgame.usecase.GameConfiguration;
 
 import java.util.List;
 import java.util.stream.IntStream;
 
 public final class GameConfigurations {
 
-    private GameConfigurations() {
+    public GameConfigurations() {
     }
 
-    public static GameConfiguration basicGame() {
+    public GameConfiguration basicGame() {
         return smallGame(
                 "Game 1 - Basic Game",
                 new DoubleDiceShaker(),
@@ -40,7 +41,7 @@ public final class GameConfigurations {
                 List.of());
     }
 
-    public static GameConfiguration singleDieGame() {
+    public GameConfiguration singleDieGame() {
         return smallGame(
                 "Game 2 - Single Die Variation",
                 new SingleDiceShaker(),
@@ -54,7 +55,7 @@ public final class GameConfigurations {
                 List.of());
     }
 
-    public static GameConfiguration exactEndGame() {
+    public GameConfiguration exactEndGame() {
         return smallGame(
                 "Game 3 - Exact End Variation",
                 new FixedDiceShaker(12, 10, 11, 10, 3, 4),
@@ -68,7 +69,7 @@ public final class GameConfigurations {
                 List.of());
     }
 
-    public static GameConfiguration hitGame() {
+    public GameConfiguration hitGame() {
         return smallGame(
                 "Game 4 - No Move On Hit Variation",
                 new FixedDiceShaker(7, 10, 7, 9, 10, 6, 12),
@@ -82,7 +83,7 @@ public final class GameConfigurations {
                 List.of());
     }
 
-    public static GameConfiguration wormholeGame() {
+    public GameConfiguration wormholeGame() {
         List<Wormhole> wormholes = List.of(
                 new Wormhole(4, 9),
                 new Wormhole(19, 23));
@@ -99,7 +100,7 @@ public final class GameConfigurations {
                 wormholes);
     }
 
-    public static GameConfiguration largeBoardGame() {
+    public GameConfiguration largeBoardGame() {
         Board board = new Board(6, 6);
         List<Player> players = List.of(
                 new Player("Red", path(1, 36)),
@@ -129,11 +130,11 @@ public final class GameConfigurations {
                 100);
     }
 
-    public static GameConfiguration testGame(DiceShaker diceShaker,
-                                             EndRule endRule,
-                                             HitRule hitRule,
-                                             WormholeRule wormholeRule,
-                                             List<Wormhole> wormholes) {
+    public GameConfiguration testGame(DiceShaker diceShaker,
+                                      EndRule endRule,
+                                      HitRule hitRule,
+                                      WormholeRule wormholeRule,
+                                      List<Wormhole> wormholes) {
         return smallGame(
                 "Test Game",
                 diceShaker,
@@ -147,16 +148,16 @@ public final class GameConfigurations {
                 wormholes);
     }
 
-    private static GameConfiguration smallGame(String name,
-                                               DiceShaker dice,
-                                               String diceDescription,
-                                               EndRule endRule,
-                                               String endDescription,
-                                               HitRule hitRule,
-                                               String hitDescription,
-                                               WormholeRule wormholeRule,
-                                               String wormholeDescription,
-                                               List<Wormhole> wormholes) {
+    private GameConfiguration smallGame(String name,
+                                        DiceShaker dice,
+                                        String diceDescription,
+                                        EndRule endRule,
+                                        String endDescription,
+                                        HitRule hitRule,
+                                        String hitDescription,
+                                        WormholeRule wormholeRule,
+                                        String wormholeDescription,
+                                        List<Wormhole> wormholes) {
         return new GameConfiguration(
                 name,
                 new Board(5, 5),
@@ -175,7 +176,7 @@ public final class GameConfigurations {
                 100);
     }
 
-    private static PlayerPath path(int start, int end) {
+    private PlayerPath path(int start, int end) {
         int step = start <= end ? 1 : -1;
         return new PlayerPath(IntStream.iterate(start,
                         value -> step > 0 ? value <= end : value >= end,
@@ -184,7 +185,7 @@ public final class GameConfigurations {
                 .toList());
     }
 
-    private static PlayerPath path(Integer... positions) {
+    private PlayerPath path(Integer... positions) {
         return new PlayerPath(List.of(positions));
     }
 }
